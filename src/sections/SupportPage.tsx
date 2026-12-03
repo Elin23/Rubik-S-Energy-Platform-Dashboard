@@ -1,0 +1,11 @@
+import React from 'react';
+import{Search,Eye}from'lucide-react';
+import{date}from'../api';
+import{StateBadge,IconButton,Empty,Table}from'../components/ui/Primitives';
+
+import{usePlatform}from'../context/PlatformContext';
+
+export default function SupportPage(){
+ const {page,setModal,setTicketReply,setTicketStatus,ticketQuery,setTicketQuery,ticketFilter,setTicketFilter,filteredTickets}=usePlatform();
+ return <>  {page==='support'&&<section className="surface list-surface"><div className="toolbar"><div className="search-box"><Search size={18}/><input placeholder="بحث عن تذكرة أو مقدم طلب..." value={ticketQuery} onChange={e=>setTicketQuery(e.target.value)}/></div><div className="toolbar-filters"><label><select aria-label="حالة التذكرة" value={ticketFilter} onChange={e=>setTicketFilter(e.target.value)}><option value="الكل">جميع الحالات</option><option value="open">مفتوحة</option><option value="in_progress">قيد المعالجة</option><option value="closed">مغلقة</option></select></label></div></div><div className="desktop-table"><Table columns={['عنوان التذكرة','المرسل','المصدر','التاريخ','الحالة','التفاصيل']}>{filteredTickets.map(t=><tr key={t.id}><td className="guide-title-cell"><strong>{t.subject}</strong><small className="table-secondary">{t.company_name||'بدون شركة'}</small></td><td>{t.sender_name}</td><td>{t.source==='business'?'شركة':'عميل'}</td><td>{date(t.created_at)}</td><td><StateBadge status={t.status}/></td><td><IconButton icon={Eye} label="فتح التذكرة" onClick={()=>{setTicketReply(t.response||'');setTicketStatus(t.status);setModal({kind:'ticket',id:t.id})}}/></td></tr>)}</Table></div><div className="mobile-records">{filteredTickets.map(t=><div className="mobile-record" key={t.id}><div><strong>{t.subject}</strong><StateBadge status={t.status}/></div><p>{t.sender_name} · {t.company_name||'بدون شركة'}</p><small>{date(t.created_at)}</small><div className="record-actions"><button onClick={()=>{setTicketReply(t.response||'');setTicketStatus(t.status);setModal({kind:'ticket',id:t.id})}}>فتح التذكرة</button></div></div>)}</div>{!filteredTickets.length&&<Empty title="لا توجد تذاكر مطابقة" description="غيري حالة التذكرة أو كلمة البحث."/>}<div className="table-footer-label">{filteredTickets.length} تذكرة</div></section>}</>;
+}
