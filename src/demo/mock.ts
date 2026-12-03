@@ -60,6 +60,7 @@ export function createDemoEngine(read:()=>Promise<any>,write:(value:any)=>Promis
  const start=()=>ready ||= (async()=>{try{const saved=await read();if(saved&&saved.companies){data={...data,...saved,users:[...initial.users,...(saved.users||[]).filter((x:any)=>!initial.users.some(u=>u.id===x.id))]};sessionId=saved.sessionId||null;}}catch(e){console.warn('Preview storage fallback',e)}})();
  const persist=async()=>{await write({...data,sessionId})};
  const user=()=>data.users.find((u:any)=>u.id===sessionId)||null;
+ const requireUser=()=>{const current=user();if(!current)throw Error('يرجى تسجيل الدخول أولًا');return current;};
  const membership=(uId:string)=>data.memberships.find((m:any)=>m.userId===uId&&m.status==='active');
  const company=()=>user()?.companyId||'co-a';
  const audit=(before:any,after:any,type:string)=>data.audits.unshift({id:uid(),company_id:company(),actor:user()?.name||'معاينة',action:'update',entity_type:type,before_value:before,after_value:after,created_at:stamp()});
@@ -73,6 +74,7 @@ export function createDemoEngine(read:()=>Promise<any>,write:(value:any)=>Promis
   if(pathname==='/auth/login'){
    const byPhone=data.users.find((u:any)=>u.phone===body.phone);
    const chosen=byPhone || data.users.find((u:any)=>u.id=== (identity==='platform'?'platform-owner':identity==='business'?'owner-a':'customer-free'));
+   if(!chosen)throw Error('لا يوجد حساب متاح للمعاينة');
    if(identity==='platform'&&chosen.role!=='platform_owner')throw Error('هذا الحساب ليس مالك المنصة');
    if(identity==='business'&&!['company_owner','company_admin'].includes(chosen.role))throw Error('هذا الحساب ليس من موظفي الشركات');
    if(identity==='mobile'&&chosen.role!=='customer')throw Error('استخدمي حساب عميل للمعاينة');
@@ -91,22 +93,22 @@ export function createDemoEngine(read:()=>Promise<any>,write:(value:any)=>Promis
   }
   if(pathname==='/public/guides')return {guides:data.guides.filter((g:any)=>g.published)};
   if(pathname==='/customer/overview'){
-   const m=membership(user()?.id);if(!m)return {linked:false,system:null,visits:[],cleaning:[]};
+   const m=membership(requireUser().id);if(!m)return {linked:false,system:null,visits:[],cleaning:[]};
    return {linked:true,company:data.companies.find((c:any)=>c.id===m.companyId),system:{id:'sys-preview',name:'منظومة شمسية منزلية 6 كيلوواط',description:'ألواح JA Solar، إنفرتر Growatt، وبطارية تخزين'},visits:[{id:'visit-demo',scheduled_at:stamp(14),status:'مجدولة',note:'فحص دوري للمنظومة'}],cleaning:(data.cleaning||[]).filter((c:any)=>c.userId===user()?.id)};
   }
   if(pathname==='/customer/memberships/request'&&method==='POST'){
-   const existing=data.memberships.find((m:any)=>m.userId===user()?.id&&m.companyId===body.companyId);
-   if(existing){existing.status='pending';existing.joined_at=null}else data.memberships.push({id:uid(),userId:user()?.id,companyId:body.companyId,status:'pending',joined_at:null,requested_at:stamp()});
+   const existing=data.memberships.find((m:any)=>m.userId===requireUser().id&&m.companyId===body.companyId);
+   if(existing){existing.status='pending';existing.joined_at=null}else data.memberships.push({id:uid(),userId:requireUser().id,companyId:body.companyId,status:'pending',joined_at:null,requested_at:stamp()});
    return out({status:'pending'},true);
   }
   if(pathname==='/customer/contact-attempts'&&method==='POST'){
-   data.attempts.unshift({id:uid(),userId:user()?.id,companyId:body.companyId,channel:body.channel,source:body.source||'ملف الشركة',clicked_at:stamp()});return out({notice:'محاولة فتح قناة التواصل فقط'},true)
+   data.attempts.unshift({id:uid(),userId:requireUser().id,companyId:body.companyId,channel:body.channel,source:body.source||'ملف الشركة',clicked_at:stamp()});return out({notice:'محاولة فتح قناة التواصل فقط'},true)
   }
   if(pathname==='/customer/cleaning'&&method==='POST'){
-   data.cleaning||=[];data.cleaning.unshift({id:uid(),userId:user()?.id,kind:body.kind,performed_at:stamp()});return out({ok:true},true)
+   data.cleaning||=[];data.cleaning.unshift({id:uid(),userId:requireUser().id,kind:body.kind,performed_at:stamp()});return out({ok:true},true)
   }
   if(pathname==='/support/tickets'&&method==='POST'){
-   data.tickets.unshift({id:uid(),submitted_by:user()?.id,company_id:user()?.companyId||null,source:identity==='business'?'business':'customer',subject:body.subject,body:body.body,status:'open',response:'',created_at:stamp()});return out({ok:true},true)
+   data.tickets.unshift({id:uid(),submitted_by:requireUser().id,company_id:requireUser().companyId||'',source:identity==='business'?'business':'customer',subject:body.subject,body:body.body,status:'open',response:'',created_at:stamp()});return out({ok:true},true)
   }
   if(pathname==='/support/mine')return {tickets:data.tickets.filter((t:any)=>t.submitted_by===user()?.id)};
   if(pathname==='/platform/summary')return {summary:{active_companies:data.companies.filter((c:any)=>c.status==='active').length,customers:data.users.filter((u:any)=>u.role==='customer').length,active_memberships:data.memberships.filter((m:any)=>m.status==='active').length,contact_attempts:data.attempts.length,open_tickets:data.tickets.filter((t:any)=>t.status!=='closed').length}};
