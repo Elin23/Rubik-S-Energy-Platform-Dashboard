@@ -1,5 +1,5 @@
 import type React from 'react';
-export type Page='overview'|'companies'|'conversions'|'guides'|'support'|'settings';
+export type Page='overview'|'companies'|'conversions'|'guides'|'catalog'|'support'|'settings';
 export type Icon=React.ComponentType<{size?:number;strokeWidth?:number;className?:string}>;
 export type Company={id:string;name:string;city:string;phone:string;whatsapp?:string;description:string;status:string;ownerName:string;ownerPhone:string;customers?:number;attempts?:number};
 export type Guide={id:string;title:string;category:string;summary:string;body:string;source_url?:string;published:boolean;updated_at:string};

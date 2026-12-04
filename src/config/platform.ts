@@ -1,10 +1,10 @@
-import {LayoutDashboard,Building2,BookOpen,LifeBuoy,Settings,ArrowLeftRight} from 'lucide-react';
+import {LayoutDashboard,Building2,BookOpen,Layers3,LifeBuoy,Settings,ArrowLeftRight} from 'lucide-react';
 import type {Page,Icon} from '../types/platform';
 export const categories=['أساسيات الطاقة الشمسية','العناية والتنظيف الآمن','البطاريات والإنفرترات','السلامة والتحذيرات','ترشيد الاستهلاك','الصيانة الدورية'];
 export const navGroups:{title:string;items:{id:Page;label:string;icon:Icon}[]}[]=[
  {title:'الرئيسية',items:[{id:'overview',label:'نظرة عامة',icon:LayoutDashboard}]},
  {title:'إدارة المنصة',items:[{id:'companies',label:'الشركات واشتراكاتها',icon:Building2},{id:'conversions',label:'التواصل ثم الانضمام',icon:ArrowLeftRight}]},
- {title:'المحتوى والخدمات',items:[{id:'guides',label:'الإرشادات العامة',icon:BookOpen},{id:'support',label:'الدعم التقني',icon:LifeBuoy}]},
+ {title:'المحتوى والخدمات',items:[{id:'guides',label:'الإرشادات العامة',icon:BookOpen},{id:'catalog',label:'كتالوج أجهزة المنظومات',icon:Layers3},{id:'support',label:'الدعم التقني',icon:LifeBuoy}]},
  {title:'النظام',items:[{id:'settings',label:'إعدادات المنصة',icon:Settings}]}
 ];
 export const titles:Record<Page,{title:string;subtitle:string}>={
@@ -12,6 +12,7 @@ export const titles:Record<Page,{title:string;subtitle:string}>={
  companies:{title:'إدارة الشركات',subtitle:'إنشاء الشركات، مراجعة تفاصيلها، والتحكم بحالتها'},
  conversions:{title:'التواصل ثم الانضمام',subtitle:'العملاء الذين فتحوا قناة تواصل مع شركة قبل قبول عضويتهم فيها'},
  guides:{title:'الإرشادات العامة',subtitle:'محتوى توعوي موحّد يصل إلى جميع مستخدمي التطبيق'},
+ catalog:{title:'كتالوج أجهزة المنظومات',subtitle:'إدارة خيارات المنظومة العامة للعميل غير المرتبط بشركة؛ معاينة محلية حاليًا'},
  support:{title:'الدعم التقني',subtitle:'متابعة طلبات مستخدمي التطبيق والشركات والرد عليها'},
  settings:{title:'إعدادات المنصة',subtitle:'بيانات التواصل والهوية العامة لمنصة Rubik’S Energy'}
 };
